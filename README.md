@@ -76,8 +76,7 @@ The [Releases](https://github.com/unpins/git/releases) page has standalone binar
   `git cvsexportcommit`, `git archimport` and `git instaweb` (Perl); `git p4`
   (Python). These print that they are not available. On macOS,
   `git-credential-osxkeychain`.
-- **Windows** is built with mingw-w64, and HTTPS goes through Windows' own TLS
-  and certificate store (Schannel) instead of OpenSSL.
+- **Windows:** HTTPS goes through Windows' own TLS and certificate store (Schannel) instead of OpenSSL.
 - **`git maintenance start`** schedules this binary itself. On Windows that is
   `git.exe` rather than upstream's windowless `headless-git.exe`, which is not
   included.
