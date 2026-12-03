@@ -19,3 +19,8 @@
   Perl-compatible regular expressions, and on Windows `git help` opens the
   manual on git-scm.com and prints the `unpin man git` command that shows the
   page offline.
+
+  HTTPS works with nothing installed: on Linux and macOS through GnuTLS, with
+  the system's certificates or, where there are none, Mozilla's root
+  certificates built into the binary; on Windows through Windows' own TLS and
+  certificate store.

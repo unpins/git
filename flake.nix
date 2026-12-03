@@ -41,6 +41,52 @@
       # `hostPkgs` is the set whose stdenv compiles git: busybox has to be
       # built by the same compiler, against the same libc.
       # ---------------------------------------------------------------------
+      # git is GPL-2.0-only, which cannot take OpenSSL 3 (Apache-2.0), so its
+      # curl is on GnuTLS, as Debian's git is (libcurl3-gnutls). nix-lib's
+      # gnutls carries the catalog's CA policy (native-overlay/gnutls.nix):
+      # `--enable-ca-native` makes libcurl ask it whenever git sets no CA
+      # file or path, and no compiled CA path may join (it would make
+      # http.sslCAInfo non-exclusive). nixpkgs' `gnutlsSupport` does not
+      # evaluate static (it links a libcurl-gnutls.so), hence the flags by
+      # hand, as mkMingw does for Schannel. No HTTP/3 (git's http.version
+      # stops at HTTP/2) and no libssh2 (remote-curl speaks http(s)/ftp(s)).
+      # ---------------------------------------------------------------------
+      curlGnutls = sp: (sp.curl.override {
+        opensslSupport = false;
+        http3Support = false;
+        scpSupport = false;
+      }).overrideAttrs (o: {
+        configureFlags = builtins.filter (f:
+          !(builtins.elem f [ "--without-ssl" "--without-gnutls" ])
+          && !(sp.lib.hasPrefix "--with-ca-" f)
+          && !(sp.lib.hasPrefix "--without-ca-" f))
+          (o.configureFlags or [ ]) ++ [
+            # bare: a path skips pkg-config, and with it the static
+            # Libs.private (nettle, gmp, tasn1, ...) the link test needs
+            "--with-gnutls"
+            "--without-ca-bundle"
+            "--without-ca-path"
+            "--without-ca-fallback"
+            "--enable-ca-native"
+            # the link test finds gnulib's memset_explicit inside the static
+            # libgnutls.a; musl declares none, so the compile then fails
+            "ac_cv_func_memset_explicit=no"
+          ];
+        # propagated too: git links the static libs curl's .pc names
+        buildInputs = (o.buildInputs or [ ]) ++ [ sp.gnutls ];
+        propagatedBuildInputs = (o.propagatedBuildInputs or [ ]) ++ [ sp.gnutls ];
+        postConfigure = (o.postConfigure or "") + ''
+          h=lib/curl_config.h
+          grep -q '^#define CURL_CA_NATIVE 1' $h \
+            || { echo "git: libcurl lacks the native CA store" >&2; exit 1; }
+          for m in CURL_CA_PATH CURL_CA_BUNDLE CURL_CA_FALLBACK USE_APPLE_SECTRUST USE_OPENSSL; do
+            if grep -q "^#define $m\b" $h; then
+              echo "git: libcurl defines $m" >&2; exit 1
+            fi
+          done
+        '';
+      });
+
       runtimeOverride = hostPkgs: gitBase:
         let
           # darwin and mingw rename busybox's symbols with llvm-objcopy, which
@@ -75,7 +121,7 @@
           configureFlags = (old.configureFlags or [ ]) ++ [
             # Force-enable curl detection. autoconf's AC_CHECK_LIB tries to
             # link a tiny test against -lcurl alone; with static libs it fails
-            # because curl drags openssl/zlib/nghttp2/idn2/psl/zstd/brotli/ssh2
+            # because curl drags gnutls/nettle/zlib/nghttp2/idn2/psl/zstd/brotli
             # into the link line. The cache var bypasses the probe and the
             # actual git build links via $(CURL_LIBCURL) which has the chain.
             "ac_cv_lib_curl_curl_global_init=yes"
@@ -359,11 +405,17 @@
       # scripts, which don't ship (the ZIP takes them from the build tree):
       # the build host's, as for Windows, not five static builds.
       build = pkgs: runtimeOverride pkgs.pkgsStatic
-        (pkgs.pkgsStatic.gitMinimal.override {
+        ((pkgs.pkgsStatic.gitMinimal.override {
           withManual = true;
           withpcre2 = true;
           inherit (pkgs.buildPackages) bash gawk gnused gnugrep coreutils;
-        });
+          openssl = null;
+          curl = curlGnutls pkgs.pkgsStatic;
+        }).overrideAttrs (old: {
+          # imap-send links OpenSSL whenever this is unset (its --no-curl
+          # path); with curl it speaks TLS through curl, as on Windows.
+          makeFlags = (old.makeFlags or [ ]) ++ [ "NO_OPENSSL=YesPlease" ];
+        }));
       windowsBuild = mkMingw;
 
       runtimeEmbed = {
