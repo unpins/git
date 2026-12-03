@@ -373,6 +373,7 @@
     in
     ulib.mkStandaloneFlake {
       inherit self;
+      dnsFallback = true; # resolves hostnames; opt into the Android DNS fallback
       name = "git";
       pkgsAttr = "gitMinimal";
       license = "GPL-2.0-only";

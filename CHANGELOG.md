@@ -23,4 +23,6 @@
   HTTPS works with nothing installed: on Linux and macOS through GnuTLS, with
   the system's certificates or, where there are none, Mozilla's root
   certificates built into the binary; on Windows through Windows' own TLS and
-  certificate store.
+  certificate store. On a Linux host whose `/etc/resolv.conf` is missing or
+  unreachable (containers, rescue shells, Android), `UNPIN_DNS=<server>` names
+  the DNS server to use.
