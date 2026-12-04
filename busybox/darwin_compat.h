@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 /* GNU-isms busybox's libbb uses that darwin lacks; mostly for members ash never links. */
 #if defined(__APPLE__) && !defined(__ASSEMBLER__) && !defined(UNPIN_BB_DARWIN_COMPAT)
 #define UNPIN_BB_DARWIN_COMPAT

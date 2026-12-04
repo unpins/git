@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 /* unpins: busybox inside the git binary. Appended to include/libbb.h, i.e.
  * after every system header libbb.h pulls in: a later re-include is then a
  * guarded no-op, so no declaration (or darwin/time64 asm label) is ever

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 #include "git-compat-util.h"
 #include "strvec.h"
 #include "trace2.h"

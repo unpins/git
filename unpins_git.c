@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 /*
  * unpins: git's shell scripts, mergetools and templates live in the ZIP at
  * the end of the binary (served by unpin-vfs under UNPINS_GIT_ROOT), and

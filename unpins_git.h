@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 #ifndef UNPINS_GIT_H
 #define UNPINS_GIT_H
 

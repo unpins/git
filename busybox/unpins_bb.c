@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 
 /* ---- unpins glue, appended to libbb/appletlib.c ---------------------- */
 
