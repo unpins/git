@@ -110,6 +110,8 @@
         in
         gitBase.overrideAttrs (old: {
           pname = (old.pname or "git") + "-multicall";
+          # busybox-w32 is linked in by path, not through buildInputs.
+          passthru = (old.passthru or { }) // { unpinComponents = [ busybox ]; };
 
           patches = (old.patches or [ ]) ++ [
             ./multicall.patch
